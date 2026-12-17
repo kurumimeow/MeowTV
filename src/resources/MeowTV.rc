@@ -1,0 +1,7 @@
+#include "Resource.hpp"
+
+// Multi-resolution ICO generated from the transparent MeowTV cat artwork.
+IDI_MEOWTV ICON "MeowTV.ico"
+
+// Keep Windows from bitmap-scaling the UI and use per-monitor DPI coordinates.
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "MeowTV.manifest"
