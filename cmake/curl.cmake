@@ -1,0 +1,23 @@
+include(FetchContent)
+
+set(BUILD_CURL_EXE OFF CACHE BOOL "" FORCE)
+set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
+
+# We only need HTTP/HTTPS.
+set(HTTP_ONLY ON CACHE BOOL "" FORCE)
+
+# Use native Windows TLS for HTTPS.
+set(CURL_ENABLE_SSL ON CACHE BOOL "" FORCE)
+set(CURL_USE_SCHANNEL ON CACHE BOOL "" FORCE)
+set(CURL_USE_OPENSSL OFF CACHE BOOL "" FORCE)
+
+set(CURL_USE_LIBPSL OFF CACHE BOOL "" FORCE)
+
+FetchContent_Declare(curl
+    GIT_REPOSITORY https://github.com/curl/curl.git
+    GIT_TAG curl-8_20_0
+)
+
+FetchContent_MakeAvailable(curl)

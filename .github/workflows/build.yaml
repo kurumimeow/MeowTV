@@ -1,0 +1,112 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - '**'
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: windows-2025
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: x64
+            preset: x64-release
+            msvc_arch: x64
+
+          - name: x86
+            preset: x86-release
+            msvc_arch: x86
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up MSVC environment
+        uses: ilammy/msvc-dev-cmd@v1.13.0
+        with:
+          arch: ${{ matrix.msvc_arch }}
+
+      - name: Configure
+        run: cmake --preset ${{ matrix.preset }}
+
+      - name: Build Release
+        run: cmake --build --preset ${{ matrix.preset }} --parallel
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $outputDir = "out/build/${{ matrix.preset }}"
+          $exe = Join-Path $outputDir "MeowTV.exe"
+          $mpv = Join-Path $outputDir "libmpv-2.dll"
+
+          if (!(Test-Path $exe -PathType Leaf)) {
+              throw "MeowTV.exe was not found: $exe"
+          }
+
+          if (!(Test-Path $mpv -PathType Leaf)) {
+              throw "libmpv-2.dll was not found beside MeowTV.exe: $mpv"
+          }
+
+          $stageDir = "stage/MeowTV-${{ matrix.name }}"
+
+          New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
+
+          Copy-Item $exe $stageDir
+          Copy-Item $mpv $stageDir
+
+          if (Test-Path "README.md") {
+              Copy-Item "README.md" $stageDir
+          }
+
+          if (Test-Path "LICENSE") {
+              Copy-Item "LICENSE" $stageDir
+          }
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: MeowTV-${{ matrix.name }}
+          path: stage/MeowTV-${{ matrix.name }}/
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: MeowTV-*
+          path: release-assets
+
+      - name: Create release ZIPs
+        shell: bash
+        run: |
+          cd release-assets
+
+          (cd MeowTV-x64 && zip -r ../MeowTV-x64.zip .)
+          (cd MeowTV-x86 && zip -r ../MeowTV-x86.zip .)
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
+          files: release-assets/*.zip
