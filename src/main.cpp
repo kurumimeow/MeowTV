@@ -1,6 +1,6 @@
-//#ifdef _MSC_VER
-//#pragma comment(linker, "/SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup")
-//#endif
+#ifdef _MSC_VER
+#pragma comment(linker, "/SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup")
+#endif
 #include "app/Application.hpp"
 
 int main()

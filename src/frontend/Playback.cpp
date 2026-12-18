@@ -159,9 +159,9 @@ namespace MeowTV::Views
         m_MediaDetails.Draw();
         
         // debug json for currently selected item
-        ImGui::Spacing();
-        ImGui::Separator();
-        DrawDebugJson();
+        //ImGui::Spacing();
+        //ImGui::Separator();
+        //DrawDebugJson();
 
         if (scrollbarStabilizer > 0.0f)
             ImGui::Dummy(ImVec2(0.0f, scrollbarStabilizer));

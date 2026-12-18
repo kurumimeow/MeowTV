@@ -101,5 +101,15 @@
                 }
             }
         }
+    ],
+    "buildPresets": [
+        {
+            "name": "x64-release",
+            "configurePreset": "x64-release"
+        },
+        {
+            "name": "x86-release",
+            "configurePreset": "x86-release"
+        }
     ]
 }
