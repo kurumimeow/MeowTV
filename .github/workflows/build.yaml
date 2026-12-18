@@ -59,10 +59,8 @@ jobs:
           }
 
           $stageDir = "stage/MeowTV-${{ matrix.name }}"
-          $artifactDir = "artifacts"
 
           New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
-          New-Item -ItemType Directory -Force -Path $artifactDir | Out-Null
 
           Copy-Item $exe $stageDir
           Copy-Item $mpv $stageDir
@@ -75,16 +73,11 @@ jobs:
               Copy-Item "LICENSE" $stageDir
           }
 
-          Compress-Archive `
-              -Path "$stageDir/*" `
-              -DestinationPath "$artifactDir/MeowTV-${{ matrix.name }}.zip" `
-              -Force
-
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
         with:
           name: MeowTV-${{ matrix.name }}
-          path: artifacts/MeowTV-${{ matrix.name }}.zip
+          path: stage/MeowTV-${{ matrix.name }}/
           if-no-files-found: error
           retention-days: 14
 
@@ -103,7 +96,14 @@ jobs:
         with:
           pattern: MeowTV-*
           path: release-assets
-          merge-multiple: true
+
+      - name: Create release ZIPs
+        shell: bash
+        run: |
+          cd release-assets
+
+          (cd MeowTV-x64 && zip -r ../MeowTV-x64.zip .)
+          (cd MeowTV-x86 && zip -r ../MeowTV-x86.zip .)
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
